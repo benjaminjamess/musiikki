@@ -1,4 +1,5 @@
 from flask import Flask
+import secrets
 import sqlite3
 import re
 from flask import abort, redirect, render_template, request, session
@@ -9,6 +10,12 @@ import users
 
 app=Flask(__name__)
 app.secret_key = config.secret_key
+
+def check_csrf():
+    token = request.form.get("csrf_token")
+    if not token or token != session.get("csrf_token"):
+        abort(403)
+
 db.initialize()
 @app.route("/")
 def index():
@@ -57,6 +64,7 @@ def create_item():
     if "user_id" not in session:
         session.clear()
         return redirect("/login")
+    check_csrf()
 
     title = request.form["title"]
     if not title or len(title) > 50:
@@ -99,6 +107,7 @@ def update_item():
     if "user_id" not in session:
         session.clear()
         return redirect("/login")
+    check_csrf()
     item_id = request.form["item_id"]
     item = items.get_item(item_id)
     if not item:
@@ -136,6 +145,7 @@ def remove_item(item_id):
         item = items.get_item(item_id)
         return render_template("remove_item.html", item = item)
     if request.method == "POST":
+        check_csrf()
         if "remove" in request.form:
             items.remove_item(item_id)
             return redirect("/")
@@ -175,6 +185,7 @@ def login():
         if user_id:
             session["user_id"] = user_id
             session["username"] = username
+            session["csrf_token"] = secrets.token_hex(16)
             return redirect("/")
         else:
             return render_template("login.html", error="VIRHE: väärä tunnus tai salasana")

@@ -8,6 +8,7 @@
 <body>
     <h1>Uusi kappale</h1>
   <form action="/create_item" method="post">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <p>
       Otsikko: <br />
       <input type="text" name="title" maxlength="50" required/>
