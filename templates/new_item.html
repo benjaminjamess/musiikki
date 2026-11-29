@@ -24,19 +24,17 @@
       Kommentti: <br />
       <textarea rows="8" cols="60"name="comment" maxlength="1000" required></textarea>
     </p>
+    {% for class_title, options in classes.items() %}
     <p>
-      Tyyli: <br />
-      <select name="section">
+      {{ class_title }} <br />
+      <select name="classes">
         <option value="">(valitse)</option>
-        <option value="pop">pop</option>
-        <option value="rock">rock</option>
-        <option value="hip-hop">hip-hop</option>
-        <option value="electronic">electronic</option>
-        <option value="R&B">R&B</option>
-        <option value="Country">Country</option>
-        <option value="Folk">Folk</option>
+      {% for option in options %}
+        <option value="{{ class_title }}:{{ option }}">{{ option }}</option>
+      {% endfor %}
       </select>
     </p>
+    {% endfor %}
     <input type="submit" value="Luo kappale" />
   </form>
 </body>

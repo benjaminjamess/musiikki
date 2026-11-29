@@ -1,5 +1,15 @@
 import db
 
+def get_all_classes():
+    sql = "SELECT title, value FROM classes ORDER BY id"
+    result = db.query(sql)
+    classes = {}
+    for row in result:
+        classes.setdefault(row["title"], []).append(row["value"])
+    return classes
+
+
+
 def add_item(title, artist, rating, comment, user_id, classes):
     sql = "INSERT INTO items (title, artist, rating, user_id) VALUES (?, ?, ?, ?)"
     db.execute(sql, [title, artist, rating, user_id])
@@ -7,8 +17,6 @@ def add_item(title, artist, rating, comment, user_id, classes):
     
     sql = "INSERT INTO comments (item_id, user_id, content) VALUES (?, ?, ?)"
     db.execute(sql, [item_id, user_id, comment])
-
-    item_id = db.last_insert_id()
 
     sql = "INSERT INTO item_classes (item_id, title, value) VALUES (?, ?, ?)"
     for title, value in classes:
@@ -42,6 +50,9 @@ def update_item(item_id, title, artist, rating, comment):
     db.execute(sql, [comment, item_id, item_id])
 
 def remove_item(item_id):
+    sql = "DELETE FROM item_classes WHERE item_id = ?"
+    db.execute(sql, [item_id])
+
     sql = "DELETE FROM comments WHERE item_id = ?"
     db.execute(sql, [item_id])
 

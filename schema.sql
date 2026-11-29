@@ -19,6 +19,12 @@ CREATE TABLE IF NOT EXISTS comments (
     content TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS classes (
+    id INTEGER PRIMARY KEY,
+    title TEXT,
+    value TEXT
+);
+
 CREATE TABLE IF NOT EXISTS item_classes(
     id INTEGER PRIMARY KEY,
     item_id INTEGER REFERENCES items,

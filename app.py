@@ -47,7 +47,8 @@ def new_item():
     if "user_id" not in session:
         session.clear()
         return redirect("/login")
-    return render_template("new_item.html")
+    classes = items.get_all_classes()
+    return render_template("new_item.html", classes=classes)
     
     
 
@@ -71,13 +72,13 @@ def create_item():
     if not comment or len(comment) > 1000:
             abort(403)
     user_id = session["user_id"]
-    classes= []
-    section = request.form["section"]
-    if section:
-        classes.append(("tyyli", section))
 
+    classes = []
+    for entry in request.form.getlist("classes"):
+        class_title, separator, value = entry.partition(":")
+        if separator:
+            classes.append((class_title, value))
     items.add_item(title, artist, rating, comment, user_id, classes)
-
 
     return redirect("/")
 
