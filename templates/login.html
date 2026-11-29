@@ -6,6 +6,9 @@
 </head>
 
 <body>
+  {% if error %}
+  <p>{{ error }}</p>
+  {% endif %}
   {% if session.username %}
   <p>
     Olet kirjautunut nimellä {{ session.username }}
@@ -26,6 +29,9 @@
     <input type="submit" value="Kirjaudu" />
   </form>
   {% endif %}
+  <p>
+    <a href="/">Takaisin</a>
+  </p>
 </body>
 
 </html>
