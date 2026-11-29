@@ -18,3 +18,10 @@ CREATE TABLE IF NOT EXISTS comments (
     user_id INTEGER NOT NULL REFERENCES users(id),
     content TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS item_classes(
+    id INTEGER PRIMARY KEY,
+    item_id INTEGER REFERENCES items,
+    title TEXT,
+    value TEXT
+);
