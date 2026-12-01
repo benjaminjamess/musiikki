@@ -1,15 +1,19 @@
+"""database functions"""
+
 import sqlite3
 from pathlib import Path
 from flask import g
 
 
 def get_connection():
+    """create sqlite connection"""
     con = sqlite3.connect("database.db")
     con.execute("PRAGMA foreign_keys = ON")
     con.row_factory = sqlite3.Row
     return con
 
 def initialize():
+    """create db tables"""
     schema_path = Path(__file__).with_name("schema.sql")
     con = get_connection()
     try:
@@ -48,7 +52,10 @@ def initialize():
     finally:
         con.close()
 
-def execute(sql, params = []):
+def execute(sql, params=None):
+    """execute sql statement"""
+    if params is None:
+        params = []
     con = get_connection()
     result = con.execute(sql, params)
     con.commit()
@@ -56,9 +63,13 @@ def execute(sql, params = []):
     con.close()
 
 def last_insert_id():
-    return g.last_insert_id    
-    
-def query(sql, params = []):
+    """return last inserterd id"""
+    return g.last_insert_id
+
+def query(sql, params=None):
+    """execute sql query"""
+    if params is None:
+        params = []
     con = get_connection()
     result = con.execute(sql, params).fetchall()
     con.close()

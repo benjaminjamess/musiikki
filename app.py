@@ -1,22 +1,28 @@
-from flask import Flask
+"""music application"""
+
+import re
 import secrets
 import sqlite3
-import re
+
+from flask import Flask
 from flask import abort, redirect, render_template, request, session
+
 import db
 import config
 import items
 import users
 
-app=Flask(__name__)
-app.secret_key = config.secret_key
+app = Flask(__name__)
+app.secret_key = config.SECRET_KEY
 
 def check_csrf():
+    """check for missing csrf token"""
     token = request.form.get("csrf_token")
     if not token or token != session.get("csrf_token"):
         abort(403)
 
 def check_logged_in():
+    """check if user is logged in"""
     if "user_id" not in session:
         session.clear()
         return False
@@ -24,26 +30,30 @@ def check_logged_in():
 
 @app.before_request
 def ensure_csrf_token():
+    """create token if user doesn't already have one"""
     if request.method == "GET" and "user_id" in session and "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(16)
 
 db.initialize()
+
 @app.route("/")
 def index():
+    """shows music recommendations"""
     all_items = items.get_items()
     return render_template("index.html", items=all_items)
 
 @app.route("/user/<int:user_id>")
 def show_user(user_id):
+    """displays user"""
     user = users.get_user(user_id)
     if not user:
         abort(404)
-    items = users.get_items(user_id)
-    return render_template("show_user.html", user=user, items=items)
-
+    user_items = users.get_items(user_id)
+    return render_template("show_user.html", user=user, items=user_items)
 
 @app.route("/find_item")
 def find_item():
+    """search for items"""
     query = request.args.get("query")
     if query:
         results = items.find_items(query)
@@ -54,6 +64,7 @@ def find_item():
 
 @app.route("/item/<int:item_id>")
 def show_item(item_id):
+    """displays and item and its classes"""
     item = items.get_item(item_id)
     if not item:
         abort(404)
@@ -62,15 +73,15 @@ def show_item(item_id):
 
 @app.route("/new_item")
 def new_item():
+    """display form for adding a new music recommendation"""
     if not check_logged_in():
         return redirect("/login")
     classes = items.get_all_classes()
     return render_template("new_item.html", classes=classes)
-    
-    
 
 @app.route("/create_item", methods = ["POST"])
 def create_item():
+    """creates new recommendation"""
     if not check_logged_in():
         return redirect("/login")
     check_csrf()
@@ -87,20 +98,24 @@ def create_item():
 
     comment = request.form["comment"]
     if not comment or len(comment) > 1000:
-            abort(403)
+        abort(403)
     user_id = session["user_id"]
-
     classes = []
     for entry in request.form.getlist("classes"):
         class_title, separator, value = entry.partition(":")
         if separator:
             classes.append((class_title, value))
-    items.add_item(title, artist, rating, comment, user_id, classes)
+    items.add_item(
+        {"title": title, "artist": artist, "rating": rating, "comment": comment},
+        user_id,
+        classes,
+    )
 
     return redirect("/")
 
 @app.route("/edit_item/<int:item_id>")
 def edit_item(item_id):
+    """shows edit form"""
     if not check_logged_in():
         return redirect("/login")
     item = items.get_item(item_id)
@@ -112,6 +127,7 @@ def edit_item(item_id):
 
 @app.route("/update_item", methods = ["POST"])
 def update_item():
+    """save updates to recommendation"""
     if not check_logged_in():
         return redirect("/login")
     check_csrf()
@@ -133,13 +149,13 @@ def update_item():
     comment = request.form["comment"]
     if not comment or len(comment) > 1000:
         abort(403)
-    
-    items.update_item(item_id, title, artist, rating, comment)
 
+    items.update_item(item_id, title, artist, rating, comment)
     return redirect("/item/" + str(item_id))
 
 @app.route("/remove_item/<int:item_id>", methods = ["GET", "POST"])
 def remove_item(item_id):
+    """delete recommendation"""
     if not check_logged_in():
         return redirect("/login")
     item = items.get_item(item_id)
@@ -150,20 +166,20 @@ def remove_item(item_id):
     if request.method == "GET":
         item = items.get_item(item_id)
         return render_template("remove_item.html", item = item)
-    if request.method == "POST":
-        check_csrf()
-        if "remove" in request.form:
-            items.remove_item(item_id)
-            return redirect("/")
-        else:
-            return redirect("/item/" + str(item_id))
+    check_csrf()
+    if "remove" in request.form:
+        items.remove_item(item_id)
+        return redirect("/")
+    return redirect("/item/" + str(item_id))
 
 @app.route("/register")
 def register():
+    """displays registration"""
     return render_template("register.html")
 
 @app.route("/create", methods = ["POST"])
 def create():
+    """create account"""
     username = request.form["username"]
     password1 = request.form["password1"]
     password2 = request.form["password2"]
@@ -179,24 +195,21 @@ def create():
 
 @app.route("/login", methods = ["GET", "POST"])
 def login():
+    """show login form"""
     if request.method == "GET":
         return render_template("login.html")
-    if request.method == "POST":
-        username = request.form["username"]
-        password = request.form["password"]
-        
-        user_id = users.check_login(username, password)
-        
-
-        if user_id:
-            session["user_id"] = user_id
-            session["username"] = username
-            session["csrf_token"] = secrets.token_hex(16)
-            return redirect("/")
-        else:
-            return render_template("login.html", error="VIRHE: väärä tunnus tai salasana")
+    username = request.form["username"]
+    password = request.form["password"]
+    user_id = users.check_login(username, password)
+    if not user_id:
+        return render_template("login.html", error="VIRHE: väärä tunnus tai salasana")
+    session["user_id"] = user_id
+    session["username"] = username
+    session["csrf_token"] = secrets.token_hex(16)
+    return redirect("/")
 
 @app.route("/logout")
 def logout():
+    """logout of application"""
     session.clear()
     return redirect("/")
