@@ -16,6 +16,17 @@ def check_csrf():
     if not token or token != session.get("csrf_token"):
         abort(403)
 
+def check_logged_in():
+    if "user_id" not in session:
+        session.clear()
+        return False
+    return True
+
+@app.before_request
+def ensure_csrf_token():
+    if request.method == "GET" and "user_id" in session and "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(16)
+
 db.initialize()
 @app.route("/")
 def index():
@@ -51,8 +62,7 @@ def show_item(item_id):
 
 @app.route("/new_item")
 def new_item():
-    if "user_id" not in session:
-        session.clear()
+    if not check_logged_in():
         return redirect("/login")
     classes = items.get_all_classes()
     return render_template("new_item.html", classes=classes)
@@ -61,8 +71,7 @@ def new_item():
 
 @app.route("/create_item", methods = ["POST"])
 def create_item():
-    if "user_id" not in session:
-        session.clear()
+    if not check_logged_in():
         return redirect("/login")
     check_csrf()
 
@@ -92,8 +101,7 @@ def create_item():
 
 @app.route("/edit_item/<int:item_id>")
 def edit_item(item_id):
-    if "user_id" not in session:
-        session.clear()
+    if not check_logged_in():
         return redirect("/login")
     item = items.get_item(item_id)
     if not item:
@@ -104,8 +112,7 @@ def edit_item(item_id):
 
 @app.route("/update_item", methods = ["POST"])
 def update_item():
-    if "user_id" not in session:
-        session.clear()
+    if not check_logged_in():
         return redirect("/login")
     check_csrf()
     item_id = request.form["item_id"]
@@ -133,8 +140,7 @@ def update_item():
 
 @app.route("/remove_item/<int:item_id>", methods = ["GET", "POST"])
 def remove_item(item_id):
-    if "user_id" not in session:
-        session.clear()
+    if not check_logged_in():
         return redirect("/login")
     item = items.get_item(item_id)
     if not item:
