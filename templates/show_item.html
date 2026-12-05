@@ -30,6 +30,19 @@
         Genre: {% for class in classes %}{{ class.value }}{% if not loop.last %}, {% endif %}{% endfor %}
     </p>
     {% endif %}
+    <h2>Vastaukset</h2>
+    {% for reply in replies %}
+    <p><a href="/user/{{ reply.user_id }}">{{ reply.username }}</a>: {{ reply.content }}</p>
+    {% endfor %}
+    {% if session.user_id %}
+    <form action="/create_reply" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+        Vastaus: <br />
+        <textarea rows="5" cols="30"name="reply" maxlength="1000" required></textarea>
+        <input type="hidden" name="item_id" value="{{ item.id }}" />
+        <input type="submit" value="Lähetä vastaus" />
+    </form>
+    {% endif %}
     <p>
         <a href="/">Takaisin</a>
     </p>

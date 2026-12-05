@@ -24,6 +24,20 @@ def add_item(item, user_id, classes):
     for class_title, value in classes:
         db.execute(sql, [item_id, class_title, value])
 
+def add_reply(item_id, user_id, content):
+    """Save a reply to a recommendation."""
+    sql = "INSERT INTO replies (item_id, user_id, content) VALUES (?, ?, ?)"
+    db.execute(sql, [item_id, user_id, content])
+
+def get_replies(item_id):
+    """Return replies for a recommendation with their authors."""
+    sql = """SELECT replies.content, users.username, users.id AS user_id
+             FROM replies
+             JOIN users ON replies.user_id = users.id
+             WHERE replies.item_id = ?
+             ORDER BY replies.id"""
+    return db.query(sql, [item_id])
+
 def get_classes(item_id):
     """return the class of an item"""
     sql = "SELECT title, value FROM item_classes WHERE item_id = ?"
@@ -57,6 +71,9 @@ def update_item(item_id, title, artist, rating, comment):
 
 def remove_item(item_id):
     """delete a recommendation"""
+    sql = "DELETE FROM replies WHERE item_id = ?"
+    db.execute(sql, [item_id])
+
     sql = "DELETE FROM item_classes WHERE item_id = ?"
     db.execute(sql, [item_id])
 

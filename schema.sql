@@ -19,6 +19,13 @@ CREATE TABLE IF NOT EXISTS comments (
     content TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS replies(
+    id INTEGER PRIMARY KEY,
+    item_id INTEGER NOT NULL REFERENCES items(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    content TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS classes (
     id INTEGER PRIMARY KEY,
     title TEXT,

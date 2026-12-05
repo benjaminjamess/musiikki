@@ -69,7 +69,8 @@ def show_item(item_id):
     if not item:
         abort(404)
     classes = items.get_classes(item_id)
-    return render_template("show_item.html", item=item, classes=classes)
+    replies = items.get_replies(item_id)
+    return render_template("show_item.html", item=item, classes=classes, replies=replies)
 
 @app.route("/new_item")
 def new_item():
@@ -112,6 +113,24 @@ def create_item():
     )
 
     return redirect("/")
+
+@app.route("/create_reply", methods = ["POST"])
+def create_reply():
+    """creates new reply"""
+    if not check_logged_in():
+        return redirect("/login")
+    check_csrf()
+
+    item_id = request.form["item_id"]
+    item = items.get_item(item_id)
+    if not item:
+        abort(404)
+    reply = request.form["reply"]
+    if not reply or len(reply) > 1000:
+        abort(403)
+    user_id = session["user_id"]
+    items.add_reply(item_id, user_id, reply)
+    return redirect("/item/" + str(item_id))
 
 @app.route("/edit_item/<int:item_id>")
 def edit_item(item_id):
