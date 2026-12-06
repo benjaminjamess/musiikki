@@ -19,6 +19,24 @@ Asenna `flask`-kirjasto:
 $ pip install flask
 ```
 
+## Salaisen avaimen määrittäminen
+
+Sovellus tarvitsee Flaskin istuntoja varten salaisen avaimen. Luo projektikansioon
+`config.py` (samaan kansioon kuin `app.py`) ja lisää siihen:
+
+```python
+SECRET_KEY = "oma-salainen-avaimesi"
+```
+
+Luo vahva satunnainen avain Pythonilla:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Kopioi tulostettu arvo `SECRET_KEY`-arvon tilalle. `config.py` on tarkoituksella
+lisätty `.gitignore`-tiedostoon: älä lisää sitä GitHubiin tai jaa avainta muille.
+
 Luo tietokannan taulut ja lisää alkutiedot:
 
 ```
