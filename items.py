@@ -69,6 +69,13 @@ def update_item(item_id, title, artist, rating, comment):
             WHERE item_id = ? AND user_id = (SELECT user_id FROM items WHERE id = ?)"""
     db.execute(sql, [comment, item_id, item_id])
 
+def update_classes(item_id, classes):
+    """Replace a recommendation's classifications."""
+    db.execute("DELETE FROM item_classes WHERE item_id = ?", [item_id])
+    sql = "INSERT INTO item_classes (item_id, title, value) VALUES (?, ?, ?)"
+    for class_title, value in classes:
+        db.execute(sql, [item_id, class_title, value])
+
 def remove_item(item_id):
     """delete a recommendation"""
     sql = "DELETE FROM replies WHERE item_id = ?"

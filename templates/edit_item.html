@@ -25,6 +25,17 @@
       Kommentti: <br />
       <textarea rows="8" cols="60" name="comment" maxlength="1000" required>{{ item.comment }}</textarea>
     </p>
+    {% for class_title, options in classes.items() %}
+    <p>
+      {{ class_title }} <br />
+      <select name="classes">
+        <option value="">(valitse)</option>
+        {% for option in options %}
+        <option value="{{ class_title }}:{{ option }}" {% if selected_classes.get(class_title) == option %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    {% endfor %}
     <input type="hidden" name="item_id" value="{{ item.id }}" />
     <input type="submit" value="Päivitä kappale" />
   </form>

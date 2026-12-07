@@ -18,6 +18,11 @@ def initialize():
     con = get_connection()
     try:
         con.executescript(schema_path.read_text(encoding="utf-8"))
+        class_count = con.execute("SELECT COUNT(*) FROM classes").fetchone()[0]
+        if class_count == 0:
+            init_path = Path(__file__).with_name("init.sql")
+            con.executescript(init_path.read_text(encoding="utf-8"))
+
         item_columns = {row["name"] for row in con.execute("PRAGMA table_info(items)")}
         if "user_id" not in item_columns:
             con.execute("ALTER TABLE items ADD COLUMN user_id INTEGER REFERENCES users(id)")

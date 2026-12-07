@@ -142,7 +142,17 @@ def edit_item(item_id):
         abort(404)
     if item["user_id"] != session["user_id"]:
         abort(403)
-    return render_template("edit_item.html", item = item)
+    classes = items.get_all_classes()
+    selected_classes = {
+        class_item["title"]: class_item["value"]
+        for class_item in items.get_classes(item_id)
+    }
+    return render_template(
+        "edit_item.html",
+        item=item,
+        classes=classes,
+        selected_classes=selected_classes,
+    )
 
 @app.route("/update_item", methods = ["POST"])
 def update_item():
@@ -170,6 +180,12 @@ def update_item():
         abort(403)
 
     items.update_item(item_id, title, artist, rating, comment)
+    classes = []
+    for entry in request.form.getlist("classes"):
+        class_title, separator, value = entry.partition(":")
+        if separator:
+            classes.append((class_title, value))
+    items.update_classes(item_id, classes)
     return redirect("/item/" + str(item_id))
 
 @app.route("/remove_item/<int:item_id>", methods = ["GET", "POST"])
@@ -200,10 +216,15 @@ def register():
 def create():
     """create account"""
     username = request.form["username"]
-    password1 = request.form["password1"]
-    password2 = request.form["password2"]
+    password1 = request.form.get("password1", "")
+    password2 = request.form.get("password2", "")
+    if len(password1) < 8:
+        return render_template(
+            "register.html",
+            error="Salasanan on oltava vähintään 8 merkkiä pitkä.",
+        )
     if password1 != password2:
-        return "VIRHE: salasanat eivät ole samat"
+        return render_template("register.html", error="Salasanat eivät ole samat.")
 
     try:
         users.create_user(username, password1)
