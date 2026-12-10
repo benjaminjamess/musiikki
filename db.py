@@ -23,6 +23,17 @@ def initialize():
             init_path = Path(__file__).with_name("init.sql")
             con.executescript(init_path.read_text(encoding="utf-8"))
 
+        for value in ("Iloinen", "Surullinen", "Aggressiivinen", "Toiveikas"):
+            con.execute(
+                """INSERT INTO classes (title, value)
+                   SELECT 'Mood', ?
+                   WHERE NOT EXISTS (
+                       SELECT 1 FROM classes WHERE title = 'Mood' AND value = ?
+                   )""",
+                [value, value],
+            )
+        con.commit()
+
         item_columns = {row["name"] for row in con.execute("PRAGMA table_info(items)")}
         if "user_id" not in item_columns:
             con.execute("ALTER TABLE items ADD COLUMN user_id INTEGER REFERENCES users(id)")

@@ -27,7 +27,7 @@
     </p>
     {% for class_title, options in classes.items() %}
     <p>
-      {{ class_title }} <br />
+      {{ 'Tunnelma' if class_title == 'Mood' else class_title }} <br />
       <select name="classes">
         <option value="">(valitse)</option>
         {% for option in options %}

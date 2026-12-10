@@ -218,40 +218,23 @@ def create():
     username = request.form.get("username", "").strip()
     password1 = request.form.get("password1", "")
     password2 = request.form.get("password2", "")
+    error = None
     if not username:
+        error = "Tunnus on pakollinen."
+    elif len(username) > 50:
+        error = "Tunnus saa olla enintään 50 merkkiä pitkä."
+    elif len(password1) < 8:
+        error = "Salasanan on oltava vähintään 8 merkkiä pitkä."
+    elif len(password1) > 50:
+        error = "Salasana saa olla enintään 50 merkkiä pitkä."
+    elif not password1.strip():
+        error = "Salasana ei saa koostua vain välilyönneistä."
+    elif password1 != password2:
+        error = "Salasanat eivät ole samat."
+    if error:
         return render_template(
             "register.html",
-            error="Tunnus on pakollinen.",
-            username=username,
-        )
-    if len(username) > 50:
-        return render_template(
-            "register.html",
-            error="Tunnus saa olla enintään 50 merkkiä pitkä.",
-            username=username,
-        )
-    if len(password1) < 8:
-        return render_template(
-            "register.html",
-            error="Salasanan on oltava vähintään 8 merkkiä pitkä.",
-            username=username,
-        )
-    if len(password1) > 128:
-        return render_template(
-            "register.html",
-            error="Salasana saa olla enintään 128 merkkiä pitkä.",
-            username=username,
-        )
-    if not password1.strip():
-        return render_template(
-            "register.html",
-            error="Salasana ei saa koostua vain välilyönneistä.",
-            username=username,
-        )
-    if password1 != password2:
-        return render_template(
-            "register.html",
-            error="Salasanat eivät ole samat.",
+            error=error,
             username=username,
         )
 

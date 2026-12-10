@@ -27,7 +27,10 @@
     </p>
     {% if classes %}
     <p>
-        Genre: {% for class in classes %}{{ class.value }}{% if not loop.last %}, {% endif %}{% endfor %}
+        {% set genres = classes|selectattr('title', 'equalto', 'Genre')|list %}
+        {% if genres %}Genre: {% for class in genres %}{{ class.value }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+        {% set moods = classes|selectattr('title', 'equalto', 'Mood')|list %}
+        {% if moods %}Tunnelma: {% for class in moods %}{{ class.value }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
     </p>
     {% endif %}
     <h2>Vastaukset</h2>
