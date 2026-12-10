@@ -7,6 +7,9 @@
 
 <body>
     <h1>Musiikkisuositussovellus</h1>
+  {% for message in get_flashed_messages() %}
+  <p role="status">{{ message }}</p>
+  {% endfor %}
   {% if session.username %}
   <p>
     Olet kirjautunut nimellä {{ session.username }}, id numerosi on {{ session.user_id }}

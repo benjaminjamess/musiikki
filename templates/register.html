@@ -7,20 +7,20 @@
 
 <body>
   {% if error %}
-  <p>{{ error }}</p>
+  <p role="alert">{{ error }}</p>
   {% endif %}
   <form action="/create" method="post">
     <p>
       Tunnus: <br />
-      <input type="text" name="username" />
+      <input type="text" name="username" maxlength="50" value="{{ username or '' }}" required />
     </p>
     <p>
       Salasana: <br />
-      <input type="password" name="password1" minlength="8" required />
+      <input type="password" name="password1" minlength="8" maxlength="50" required />
     </p>
     <p>
       Salasana uudestaan: <br />
-      <input type="password" name="password2" minlength="8" required />
+      <input type="password" name="password2" minlength="8" maxlength="50" required />
     </p>
     <input type="submit" value="Luo tunnus" />
   </form>

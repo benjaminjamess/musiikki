@@ -5,7 +5,7 @@ import secrets
 import sqlite3
 
 from flask import Flask
-from flask import abort, redirect, render_template, request, session
+from flask import abort, flash, redirect, render_template, request, session
 
 import config
 import db
@@ -215,34 +215,83 @@ def register():
 @app.route("/create", methods = ["POST"])
 def create():
     """create account"""
-    username = request.form["username"]
+    username = request.form.get("username", "").strip()
     password1 = request.form.get("password1", "")
     password2 = request.form.get("password2", "")
+    if not username:
+        return render_template(
+            "register.html",
+            error="Tunnus on pakollinen.",
+            username=username,
+        )
+    if len(username) > 50:
+        return render_template(
+            "register.html",
+            error="Tunnus saa olla enintään 50 merkkiä pitkä.",
+            username=username,
+        )
     if len(password1) < 8:
         return render_template(
             "register.html",
             error="Salasanan on oltava vähintään 8 merkkiä pitkä.",
+            username=username,
+        )
+    if len(password1) > 128:
+        return render_template(
+            "register.html",
+            error="Salasana saa olla enintään 128 merkkiä pitkä.",
+            username=username,
+        )
+    if not password1.strip():
+        return render_template(
+            "register.html",
+            error="Salasana ei saa koostua vain välilyönneistä.",
+            username=username,
         )
     if password1 != password2:
-        return render_template("register.html", error="Salasanat eivät ole samat.")
+        return render_template(
+            "register.html",
+            error="Salasanat eivät ole samat.",
+            username=username,
+        )
 
     try:
         users.create_user(username, password1)
     except sqlite3.IntegrityError:
-        return "VIRHE: tunnus on jo varattu"
+        return render_template(
+            "register.html",
+            error=f"Tunnus '{username}' on jo käytössä.",
+            username=username,
+        )
 
-    return render_template("account_created.html")
+    flash("Tunnus luotu onnistuneesti.")
+    return redirect("/")
 
 @app.route("/login", methods = ["GET", "POST"])
 def login():
     """show login form"""
     if request.method == "GET":
         return render_template("login.html")
-    username = request.form["username"]
-    password = request.form["password"]
+    username = request.form.get("username", "").strip()
+    password = request.form.get("password", "")
+    if not username:
+        return render_template(
+            "login.html",
+            error="Anna tunnus.",
+        )
+    if not password:
+        return render_template(
+            "login.html",
+            error="Anna salasana.",
+            username=username,
+        )
     user_id = users.check_login(username, password)
     if not user_id:
-        return render_template("login.html", error="VIRHE: väärä tunnus tai salasana")
+        return render_template(
+            "login.html",
+            error="Tunnus tai salasana on väärin.",
+            username=username,
+        )
     session["user_id"] = user_id
     session["username"] = username
     session["csrf_token"] = secrets.token_hex(16)

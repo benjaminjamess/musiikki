@@ -7,7 +7,7 @@
 
 <body>
   {% if error %}
-  <p>{{ error }}</p>
+  <p role="alert">{{ error }}</p>
   {% endif %}
   {% if session.username %}
   <p>
@@ -20,7 +20,7 @@
   <form action="/login" method="post">
     <p>
       Tunnus: <br />
-      <input type="text" name="username" />
+      <input type="text" name="username" value="{{ username or '' }}" />
     </p>
     <p>
       Salasana: <br />
