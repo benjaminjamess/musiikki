@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Poisto</title>
-</head>
+{% block title %}Poisto{% endblock %}
 
-<body>
-    <h1>Poisto</h1>
+{% block content %}
+    <h2>Poisto</h2>
     <p>{{ item.title}}</p>
     <p>Haluatko varmasti poistaa tämän julkaisun?</p>
   <form action="/remove_item/{{ item.id }}" method="post">
@@ -14,6 +11,4 @@
     <input type="submit" name="remove" value="Poista">
     <input type="submit" name="back" value="Palaa takaisin">
   </form>
-</body>
-
-</html>
+{% endblock %}

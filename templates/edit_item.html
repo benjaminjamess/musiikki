@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Muokkaus</title>
-</head>
+{% block title %}Muokkaus{% endblock %}
 
-<body>
-    <h1>Muokkaus</h1>
+{% block content %}
+    <h2>Muokkaus</h2>
   <form action="/update_item" method="post">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <p>
@@ -39,6 +36,4 @@
     <input type="hidden" name="item_id" value="{{ item.id }}" />
     <input type="submit" value="Päivitä kappale" />
   </form>
-</body>
-
-</html>
+{% endblock %}

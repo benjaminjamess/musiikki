@@ -1,0 +1,96 @@
+body {
+  margin: auto;
+  max-width: 50em;
+  font-family: OCR A Std, monospace;
+  background-color: rgb(169, 239, 167);
+  isolation: isolate;
+}
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  color: #0f2d00;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+body::before {
+  content: "♫\A♪";
+  white-space: pre;
+  text-indent: 0.8em;
+  top: 20%;
+  left: 4%;
+  font-size: 6em;
+  line-height: 2;
+}
+
+body::after {
+  content: "♪\A♫";
+  white-space: pre;
+  text-indent: -0.8em;
+  top: 20%;
+  right: 4%;
+  font-size: 6em;
+  line-height: 2;
+}
+
+.header {
+  background-color: #0f2d00;
+  color: white;
+  padding: 1em;
+  margin: 0.5em 0;
+}
+
+.nav {
+  background-color: white;
+  padding: 0.5em;
+  margin: 0.5em 0;
+}
+
+.content {
+  background-color: white;
+  padding: 1em;
+  margin: 0.5em 0;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+.thread {
+  border: 2px solid #2f3b00;
+  margin: 1em;
+  padding: 0.2em 0.5em;
+}
+
+.info {
+  border: 2px solid #2f3b00;
+  margin: 1em;
+  padding: 0.5em;
+  background-color: #2f3b00;
+  color: white;
+}
+
+nav {
+  text-align: center;
+}
+
+nav ul {
+  padding: 0;
+  margin: 0;
+}
+
+nav li {
+  display: inline-block;
+  padding: 0 1em;
+  margin: 0;
+}
+
+nav li:not(:last-of-type) {
+  border-right: 1px solid #2f3b00;
+}
+
+nav li:not(:first-of-type) {
+  margin-left: -0.25em;
+}

@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Uusi kappale</title>
-</head>
+{% block title %}Uusi kappale{% endblock %}
 
-<body>
-    <h1>Uusi kappale</h1>
+{% block content %}
+    <h2>Uusi kappale</h2>
   <form action="/create_item" method="post">
     <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     <p>
@@ -38,6 +35,4 @@
     {% endfor %}
     <input type="submit" value="Luo kappale" />
   </form>
-</body>
-
-</html>
+{% endblock %}

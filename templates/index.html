@@ -1,14 +1,10 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Musiikkisuositussovellus</title>
-</head>
+{% block title %}musiikkimieli{% endblock %}
 
-<body>
-    <h1>Musiikkisuositussovellus</h1>
+{% block content %}
   {% for message in get_flashed_messages() %}
-  <p role="status">{{ message }}</p>
+  <p class="info" role="status">{{ message }}</p>
   {% endfor %}
   {% if session.username %}
   <p>
@@ -38,11 +34,9 @@
   </p>
   {% endif %}
   <h2>Kappaleet</h2>
-  <ul>
-    {% for item in items %}
-    <li><a href="/item/{{item.id}}">{{item.title}}</a></li>
-    {% endfor %}
-  </ul>
-</body>
-
-</html>
+  {% for item in items %}
+  <div class="thread">
+    <p><a href="/item/{{item.id}}">{{item.title}}</a></p>
+  </div>
+  {% endfor %}
+{% endblock %}

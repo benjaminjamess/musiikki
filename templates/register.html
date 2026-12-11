@@ -1,11 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Rekisteröinti</title>
-</head>
+{% block title %}Rekisteröinti{% endblock %}
 
-<body>
+{% block content %}
+    <h2>Rekisteröinti</h2>
   {% if error %}
   <p role="alert">{{ error }}</p>
   {% endif %}
@@ -24,6 +22,4 @@
     </p>
     <input type="submit" value="Luo tunnus" />
   </form>
-</body>
-
-</html>
+{% endblock %}

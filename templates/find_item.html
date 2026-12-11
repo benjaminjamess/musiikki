@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html>
+{% extends "layout.html" %}
 
-<head>
-  <title>Musiikkisuositussovellus</title>
-</head>
+{% block title %}Etsi julkaisu{% endblock %}
 
-<body>
-    <h1>Etsi julkaisu </h1>
+{% block content %}
+    <h2>Etsi julkaisu </h2>
     <form action="/find_item" method="get">
         <p>
             Hakusana: <input type="text" name="query" value="{{ query }}">
@@ -18,15 +15,12 @@
     </p>
     {% if query %}
     <h2> Tulokset</h2>
-    <ul>
         {% for result in results %}
-        <li><a href="/item/{{ result.id }}">{{ result.title }}</a>
+        <div class="thread">
+        <a href="/item/{{ result.id }}">{{ result.title }}</a>
         <br />
         {{ result.username }} 
-        </li>
+        </div>
         {% endfor %}
-    </ul>
     {% endif %}
-</body>
-
-</html>
+{% endblock %}
