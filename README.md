@@ -1,4 +1,4 @@
-# Musiikkisuositussovellus
+# musiikkimieli
 
 ## Sovelluksen toiminnot
 
