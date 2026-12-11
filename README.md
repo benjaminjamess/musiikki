@@ -7,7 +7,7 @@
 * Käyttäjä näkee sovellukseen lisätyt musiikkisuosituksia. Käyttäjä näkee sekä itse lisäämänsä että muiden käyttäjien lisäämät musiikkisuosituksia.
 * Käyttäjä pystyy etsimään musiikkisuosituksia hakusanalla tai muulla perusteella. Käyttäjä pystyy hakemaan sekä itse lisäämiään että muiden käyttäjien lisäämiä musiikkisuosituksia.
 * Sovelluksessa on käyttäjäsivut, jotka näyttävät jokaisesta käyttäjästä tilastoja ja käyttäjän lisäämät musiikkisuosituksia.
-* Musiikkisuosituksille on valittavissa useampia luokitteluja. Valittavissa olevat luokittelut tulee määritellä tietokannassa. Käyttäjä voi käyttää luokituksia, kuten genre: pop, rock.
+* Musiikkisuosituksille on valittavissa useampia luokitteluja. Valittavissa olevat luokittelut tulee määritellä tietokannassa. Käyttäjä voi käyttää luokituksia, kuten genre: pop, rock. Sekä mieliala, kuten iloinen, surullinen, aggressiivinen ja toiveikas.
 * Sovelluksessa on pääasiallisen tietokohteen (musiikkisuositksen) lisäksi toissijainen tietokohde, joka täydentää pääasiallista tietokohdetta. Tossijainen tietokohde on kommentti.
 
 
